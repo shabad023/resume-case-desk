@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shortlist · resume check for IIT Roorkee students</title>
+<meta name="claude:search" content="A resume checker and step-by-step resume guide for IIT Roorkee placement students. Upload a channeli portal resume PDF, pick a role and company, say how much time is left, and get a rank against past applicants, a comparison with students who were shortlisted and offered, and a timeline-aware plan. Runs fully in the browser; the resume never leaves the device.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem('shortlist-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111318,#e9ebef);--mut:light-dark(#5b606b,#a3a9b4);--line:light-dark(#e3e5e9,#262b33);--panel:light-dark(#f5f6f8,#151a21);--card:light-dark(#ffffff,#12161c);
+  --blue:light-dark(#0a5cff,#4f8cff);--red:light-dark(#d4231c,#ff6b63);--amber:#ffb400;--good:light-dark(#00874c,#3ccf8a);--bad:light-dark(#d4231c,#ff6b63);--warnbg:light-dark(#fff6dc,#2a2312);--warnline:light-dark(#f0d48a,#5a4a1f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;transition:background-color .25s,color .25s}
+h1,h2,h3{font-weight:800;line-height:1.08;margin:0 0 .4em;letter-spacing:-.01em}
+h2{font-size:clamp(24px,3vw,32px)}h3{font-size:19px}
+a{color:var(--blue);text-underline-offset:3px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+mark{background:color-mix(in srgb,var(--amber) 35%,transparent);color:inherit;padding:0 .2em;border-radius:3px}
+.mut{color:var(--mut)}.small{font-size:14px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+html{scroll-padding-top:80px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.topbar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;gap:16px;min-height:64px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;color:var(--ink);text-decoration:none;margin-right:auto}
+.logo i{width:22px;height:22px;border-radius:50%;border:6px solid var(--blue);display:block}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs a{color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:6px;font-weight:600}
+.tabs a:hover{background:var(--panel)}
+.tabs a[aria-current=page]{color:var(--blue)}
+.mode{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-weight:600;cursor:pointer}
+.mode:hover{border-color:var(--ink)}
+.mode .sun{display:none}.is-dark .mode .sun{display:block}.is-dark .mode .moon{display:none}
+@media(max-width:640px){.tabs a{padding:8px;font-size:15px}.mode span{display:none}.mode{padding:0 12px}}
+</style>
+<header class="topbar">
+  <div class="wrap">
+    <a class="logo" href="#analyse"><i aria-hidden="true"></i>Shortlist</a>
+    <nav class="tabs" aria-label="Modes">
+      <a href="#analyse" id="tab-analyse">Check my resume</a>
+      <a href="#build" id="tab-build">Resume guide</a>
+    </nav>
+    <button class="mode" id="mode" type="button" aria-label="Switch to dark mode">
+      <svg class="moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <span id="modeTxt">Dark</span>
+    </button>
+  </div>
+</header>
+
+<style>
+.intro{padding:40px 0 24px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+.intro h1{font-size:clamp(34px,5vw,50px);max-width:17ch}
+.intro p{margin:12px 0 0;color:var(--mut);font-size:18px;max-width:60ch}
+.engine{font-size:14px;font-weight:600;color:var(--mut);display:flex;align-items:center;gap:8px;text-align:right;justify-content:flex-end}
+.engine::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.engine:has(b)::before{background:var(--good)}
+.engine b{font-weight:600}
+@media(max-width:760px){.intro{grid-template-columns:minmax(0,1fr)}.engine{justify-content:flex-start;text-align:left}}
+</style>
+<main>
+<section id="view-analyse">
+  <div class="wrap">
+    <div class="intro">
+      <div>
+        <h1>Will your resume get you shortlisted?</h1>
+        <p>We compare your channeli resume with <b id="nres">21,000+</b> past IIT Roorkee applications, show how you stand against the students who were shortlisted and offered, and tell you what you can still change in the time you have.</p>
+      </div>
+      <div class="engine" id="engine" role="status">Getting the checker ready…</div>
+    </div>
+
+<style>
+.tool{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:56px;background:var(--card)}
+.steps{list-style:none;margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--panel);border-bottom:1px solid var(--line);padding:22px 20px 16px;position:relative;counter-reset:s}
+.steps::before{content:"";position:absolute;left:calc(20px + (100% - 40px)/8);right:calc(20px + (100% - 40px)/8);top:33px;height:6px;background:var(--line);border-radius:3px}
+.steps li{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font-size:14px;font-weight:600;color:var(--mut)}
+.steps li::before{content:"";width:28px;height:28px;border-radius:50%;background:var(--card);border:5px solid var(--line);box-sizing:border-box;position:relative;z-index:1}
+.steps li.done::before{border-color:var(--blue)}
+.steps li.on::before{border-color:var(--blue);background:var(--blue)}
+.steps li.on{color:var(--ink)}
+.steps li:not(:last-child)::after{content:"";position:absolute;top:11px;left:50%;width:100%;height:6px;background:transparent;z-index:0}
+.steps li.done:not(:last-child)::after{background:var(--blue)}
+.paper{padding:clamp(20px,4vw,40px);min-height:380px}
+.panel{display:none}.panel.on{display:block}
+.grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.drop{display:flex;flex-direction:column;align-items:flex-start;gap:4px;border:2px dashed var(--line);border-radius:12px;padding:26px;cursor:pointer}
+.drop:hover,.drop.over{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 5%,transparent)}
+.drop strong{font-size:18px}
+.got{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.got .dot{width:10px;height:10px;border-radius:50%;background:var(--good);flex:none}
+.got.err .dot{background:var(--bad)}
+textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg);resize:vertical}
+input[type=text],input[type=number],select{max-width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--bg);min-height:46px}
+.btn{display:inline-flex;align-items:center;border:0;border-radius:8px;padding:0 22px;min-height:48px;font-weight:700;cursor:pointer;background:var(--blue);color:#fff;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:not-allowed;filter:none}
+.nav{display:flex;gap:12px;justify-content:space-between;margin-top:28px;flex-wrap:wrap}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 4px;align-items:center}
+.chip{min-height:44px;padding:0 18px;border:1.5px solid var(--line);border-radius:999px;background:var(--bg);font-weight:600;cursor:pointer}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#company{width:100%;max-width:560px}
+label.q{display:block;font-weight:700;margin:22px 0 8px}
+.roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:10px 0}
+.role{text-align:left;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:16px 18px;cursor:pointer}
+.role:hover{border-color:var(--ink)}
+.role b{display:block;font-size:17px;margin-bottom:4px}
+.role span{font-size:14px;color:var(--mut)}
+.role[aria-pressed=true]{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+</style>
+    <div class="tool">
+      <ol class="steps" id="steps">
+        <li data-s="1">Resume</li><li data-s="2">Role and company</li><li data-s="3">Time left</li><li data-s="4">Report</li>
+      </ol>
+      <div class="paper">
+
+        <div class="panel" data-p="1">
+          <div class="grid2">
+            <div>
+              <h2>Start with your resume</h2>
+              <p class="mut">Download your resume PDF from the channeli placement portal. It's read and scored inside this browser tab. Nothing is uploaded.</p>
+              <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose your resume PDF">
+                <strong>Choose your portal resume PDF</strong>
+                <span class="mut">or drop it here</span>
+                <input type="file" id="file" accept="application/pdf,.pdf" hidden>
+              </div>
+              <div id="got"></div>
+              <p class="small mut">Using your own template? The checker reads the portal format only. The <a href="#build">resume guide</a> works for any resume.</p>
+            </div>
+            <div class="card">
+              <h3>Job description <span class="mut small">(optional)</span></h3>
+              <p class="small mut">It sharpens the advice for business, data and product roles. Tech screens barely use it.</p>
+              <textarea id="jd" placeholder="Paste the role description from the placement notice"></textarea>
+              <div class="chips"><button class="chip" id="jdfile-btn" type="button">Load a JD file (.pdf or .txt)</button><input type="file" id="jdfile" accept=".pdf,.txt,application/pdf,text/plain" hidden></div>
+            </div>
+          </div>
+          <div class="nav"><span></span><button class="btn" id="next1" disabled>Next: pick a role</button></div>
+        </div>
+
+        <div class="panel" data-p="2">
+          <h2>Which role are you applying for?</h2>
+          <p class="mut">Each kind of role is screened differently, so the check uses a different model for each.</p>
+          <div class="roles" id="roles"></div>
+          <div id="company-box" hidden>
+            <label class="q" for="company">Company</label>
+            <select id="company"></select>
+            <p class="small mut" id="company-help"></p>
+            <div id="newco" hidden>
+              <label class="q">How does this company shortlist?</label>
+              <div class="chips" id="sel"></div>
+            </div>
+          </div>
+          <div class="nav"><button class="btn ghost" data-go="1">Back</button><button class="btn" id="next2" disabled>Next: time left</button></div>
+        </div>
+
+        <div class="panel" data-p="3">
+          <h2>How much time do you have?</h2>
+          <p class="mut">This decides which advice is worth giving. Nobody should be told to raise their CGPA in their placement semester.</p>
+          <label class="q">Time before your resume is final (verification on the portal)</label>
+          <div class="chips" id="months"></div>
+          <label class="q">Graded semesters that will count in your CGPA before you apply</label>
+          <div class="chips" id="sems"></div>
+          <label class="q" for="done">Semesters you have completed so far</label>
+          <input type="number" id="done" min="0" max="10" step="1" style="width:110px">
+          <span class="small mut" id="done-help"></span>
+          <label class="q">What are you applying for?</label>
+          <div class="chips" id="kind"></div>
+          <div class="nav"><button class="btn ghost" data-go="2">Back</button><button class="btn" id="run">See my report</button></div>
+        </div>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-bottom:28px}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero .a,.hero .b{border:1px solid var(--line);border-radius:12px;padding:22px}
+.hero .a{background:var(--panel)}
+.kick{font-size:14px;font-weight:600;color:var(--mut)}
+.big{font-size:clamp(56px,8vw,80px);font-weight:800;line-height:1;margin-top:6px}
+.bar2,.bar{height:8px;background:var(--line);border-radius:4px;position:relative;margin:10px 0 4px;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--blue);border-radius:4px}
+.bar i.hi{background:var(--good)}
+.lane{display:grid;grid-template-columns:150px minmax(0,1fr) 54px;gap:12px;align-items:center;font-size:15px;margin:10px 0}
+.lane .bar{margin:0}
+.lane b{font-size:18px;font-weight:800;text-align:right}
+@media(max-width:600px){.lane{grid-template-columns:100px minmax(0,1fr) 46px;font-size:14px}}
+.acts{display:grid;gap:12px;margin-top:12px}
+.act{border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:8px 20px}
+@media(max-width:600px){.act{grid-template-columns:minmax(0,1fr)}}
+.act h3{margin:0 0 4px}
+.when{display:inline-block;font-size:13px;font-weight:700;color:var(--blue);margin-bottom:6px}
+.gain{font-size:30px;font-weight:800;color:var(--good);text-align:right}
+@media(max-width:600px){.gain{text-align:left}}
+.gain small{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-top:2px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:24px}
+ul.tight{padding-left:20px;margin:6px 0}ul.tight li{margin:5px 0}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:700}
+.warn{background:var(--warnbg);border:1px solid var(--warnline);border-radius:10px;padding:14px 16px;margin:0 0 14px}
+.ok{color:var(--good);font-weight:800}.no{color:var(--bad);font-weight:800}
+.spinner{display:inline-block;width:16px;height:16px;border:3px solid var(--line);border-top-color:var(--blue);border-radius:50%;vertical-align:-3px;margin-right:10px;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.bm{border:1px solid var(--line);border-radius:12px;padding:22px;margin:0 0 28px}
+.bm .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:6px 0 14px}
+.bm .nums span{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);font-weight:600}
+.bm .nums i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.bm .nums b{font-size:30px;font-weight:800}
+.sc{position:relative;height:64px}
+.sc .tr,.sc .bd{position:absolute;height:8px;border-radius:4px}
+.sc .tr{left:0;right:0;top:28px;background:var(--line)}
+.sc .bd.s{top:18px;background:color-mix(in srgb,var(--blue) 40%,transparent)}
+.sc .bd.o{top:38px;background:color-mix(in srgb,var(--good) 45%,transparent)}
+.sc .you{position:absolute;top:10px;width:4px;height:44px;background:var(--ink);border-radius:2px;transform:translateX(-50%)}
+.sc .ax{position:absolute;top:52px;font-size:12px;color:var(--mut)}
+.bm p{margin:8px 0 0;color:var(--mut);font-size:15px;max-width:75ch}
+</style>
+        <div class="panel" data-p="4" id="result"></div>
+      </div>
+    </div>
+
+<style>
+.tips{margin:0 0 56px}
+.tips h2{margin-bottom:14px}
+.tips ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 28px;border-top:6px solid var(--ink)}
+.tips li{padding:14px 0;border-bottom:1px solid var(--line);font-weight:500}
+</style>
+    <section class="tips" aria-labelledby="tips-h">
+      <h2 id="tips-h">What the data says, in one line each</h2>
+      <ul>
+        <li>Every bullet needs a number.</li>
+        <li>One good internship beats three certificate programmes.</li>
+        <li>IIT professor projects count as tier-2 internships.</li>
+        <li>In resume-only screens, POR scale is the biggest single factor for business roles.</li>
+        <li>Show your Codeforces rating with the handle.</li>
+        <li>Only claim work you can explain in an interview.</li>
+        <li>Your resume never leaves this browser tab.</li>
+      </ul>
+    </section>
+  </div>
+</section>
+
+<style>
+#view-build .wrap{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;padding-top:36px;padding-bottom:56px;align-items:start}
+@media(max-width:860px){#view-build .wrap{grid-template-columns:minmax(0,1fr)}}
+.toc-box{position:sticky;top:84px;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--panel)}
+.toc-box h3{font-size:15px;color:var(--mut);margin:4px 8px 10px}
+.toc{list-style:none;padding:0;margin:0;position:relative}
+.toc button{width:100%;text-align:left;border:0;background:none;padding:8px;cursor:pointer;min-height:44px;display:flex;gap:10px;align-items:center;font-size:15px;font-weight:600;border-radius:8px}
+.toc button:hover{background:var(--card)}
+.toc button[aria-current=step]{background:var(--card);color:var(--blue);box-shadow:inset 0 0 0 1px var(--line)}
+.toc .tick{width:26px;height:26px;border-radius:50%;border:4px solid var(--line);flex:none;display:grid;place-items:center;font-size:11px;font-weight:800;background:var(--bg)}
+.toc .tick.y{border-color:var(--blue);background:var(--blue);color:#fff}
+@media(max-width:860px){.toc-box{position:static}.toc{display:flex;overflow-x:auto;gap:6px;padding-bottom:4px}.toc li{flex:none}.toc button{white-space:nowrap}}
+#bstep{border:1px solid var(--line);border-radius:14px;padding:clamp(20px,4vw,40px);background:var(--card)}
+#bstep h2{font-size:clamp(26px,3.4vw,36px)}
+#bstep p{max-width:68ch}
+.ex{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:16px 0}
+@media(max-width:650px){.ex{grid-template-columns:minmax(0,1fr)}}
+.ex div{padding:14px 16px;font-size:15px;border-radius:10px}
+.ex .w{background:color-mix(in srgb,var(--bad) 8%,transparent);border:1px solid color-mix(in srgb,var(--bad) 30%,transparent)}
+.ex .s{background:color-mix(in srgb,var(--good) 8%,transparent);border:1px solid color-mix(in srgb,var(--good) 35%,transparent)}
+.ex b{display:block;font-size:13px;margin-bottom:6px}
+.ex .w b{color:var(--bad)}.ex .s b{color:var(--good)}
+.formula{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;align-items:center}
+.formula span{background:var(--panel);border:1px solid var(--line);padding:6px 12px;border-radius:999px;font-size:15px;font-weight:600}
+.formula em{color:var(--mut);font-style:normal;font-weight:800}
+.try{margin-top:22px}
+.fb{display:grid;gap:4px;margin-top:10px;font-size:15px}
+.check{display:flex;gap:10px;align-items:flex-start;margin:8px 0}
+.check input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--blue)}
+</style>
+<section id="view-build" hidden>
+  <div class="wrap">
+    <nav class="toc-box" aria-label="Guide steps">
+      <h3>Resume guide</h3>
+      <ol class="toc" id="toc"></ol>
+    </nav>
+    <article id="bstep"></article>
+  </div>
+</section>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mut);font-size:14px}
+footer .wrap{display:grid;gap:8px}
+footer p{margin:0;max-width:90ch}
+</style>
+<footer>
+  <div class="wrap">
+    <p>Built from IIT Roorkee placement-portal records (applied, shortlisted, offered) by Shabad, Overall Placement Manager. On companies it never trained on, the model ranks resumes at about 0.70 to 0.73 AUC: a guide to what to work on, not a verdict.</p>
+    <p>Your resume is processed only in this tab. Not an official IIT Roorkee placement service. <a href="/">Back to shabadwashere</a></p>
+  </div>
+</footer>
+
+<script>
+{
+const root=document.documentElement,sys=matchMedia('(prefers-color-scheme: dark)'),btn=document.getElementById('mode');
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':sys.matches;
+function paint(){const d=isDark();root.classList.toggle('is-dark',d);document.getElementById('modeTxt').textContent=d?'Light':'Dark';btn.setAttribute('aria-label','Switch to '+(d?'light':'dark')+' mode')}
+paint();sys.addEventListener('change',paint);
+btn.onclick=()=>{const n=isDark()?'light':'dark';root.dataset.theme=n;try{localStorage.setItem('shortlist-theme',n)}catch(e){}paint()};
+}
+</script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
