@@ -38,18 +38,6 @@ student's PDF ─► pdf.js (layout text) ─► Pyodide runs the same Python �
 
 **Product (APM) update, Dec 2026:** two resume-only APM screens were added to the business model. Held out, the model ranks their applicants at about 0.70 AUC each. In both, product evidence, JD-fit, internships and numbers in bullets separated the shortlisted students, while tech / competitive-programming evidence did not help. One of the two also applied an unstated CGPA bar, which the page warns about.
 
-## Repository layout
-
-```
-scripts/           Python: parsing, features, models, scorer, advice, web build and checks
-student_page_pro/  the static website "Shortlist" (index.html, js/, py/ = the scripts renamed .txt for Neocities)
-```
-
-## Data is not included
-
-This repository holds **code only**, with no company names: the scripts that clean individual companies' JD texts and the per-company analyses are kept out, so the JD-weight step needs your own JD texts. It does not include student resumes (even anonymised ones), per-student features, the trained applicant pools, or company shortlist statistics. Before the page will run, `student_page_pro/data/` has to be built from your own data with:
-
-```
 
 
 
