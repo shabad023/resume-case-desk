@@ -25,7 +25,8 @@ from featurize import core_evidence, CORE_COLS
 
 md, ep, rawp, tierp, idxp, out = sys.argv[1:7]
 BUS = ['Consulting/Strategy/Business', 'Data/Analytics/AI', 'Product', 'Finance/Risk']
-DROP_PROFILES = {141: 'APM profile 141 - shortlist from a deck submission, not the resume'}
+DROP_PROFILES = {141: 'APM profile 141 - shortlist from a deck submission, not the resume',
+                 393: 'profile 393 - interview list after a deck submission, not the resume (Shabad, 13 Dec)'}
 RAW = ['cgpa', 'class_xii_pct', 'n_internships', 'n_projects', 'n_por_lead', 'n_awards', 'pct_bullets_number', 'has_cp',
        'cf_max_rating', 'n_publications', 'is_pg', 'has_olympiad', 'has_jee_rank', 'program', 'program_full']
 POR = ['por_top2_score', 'por_best_score', 'has_inst_lead_por', 'por_log_reach', 'por_quant_share']
@@ -36,7 +37,7 @@ FEATURES = {
                  'jd_fit', 'jd_fit_top3', 'best_intern_fit', 'top2_project_fit'] + [f'{c}_x_ro' for c in POR] +
                 ['te_dept', 'te_program'],
     'tech': ['cgpa', 'class_xii_pct', 'n_awards', 'has_cp', 'cf_rating0', 'neg_best_intern_tier', 'n_tier1_interns',
-             'ev_problem_solving', 'has_olympiad', 'has_jee_rank', 'is_pg', 'ev_data', 'ev_business', 'ev_product'] +
+             'ev_problem_solving', 'has_olympiad', 'is_pg', 'ev_data', 'ev_business', 'ev_product'] +   # has_jee_rank dropped 13 Dec (JEE ranks no longer allowed on resumes)
             [f'{c}_x_core' for c in CORE_COLS] + ['te_dept', 'te_program'],
 }
 BASE_POOLED = ['cgpa', 'class_xii_pct', 'n_internships', 'n_projects', 'n_por_lead', 'n_awards', 'pct_bullets_number',
@@ -126,7 +127,7 @@ lines = []
 def say(s=''):
     print(s); lines.append(str(s))
 
-say('Final models on rebuilt (deployable) features – 12 Dec 2026. APM profile 141 dropped (deck-based shortlist).')
+say('Final models on rebuilt (deployable) features – 13 Dec 2026 (Product = one general family). APM profile 141 and profile 393 dropped (deck-based shortlists).')
 oof = pd.Series(0.0, index=tr.index); cnt = pd.Series(0, index=tr.index)
 res = {}
 for name, split in [('pooled base (no te)', None), ('two models S6', True)]:
@@ -152,6 +153,15 @@ for name, (cvs, tst) in res.items():
     gb = lambda s: s.groupby(np.where(fam.reindex(s.index).isin(BUS), 'business', 'tech')).mean().round(3).to_dict()
     say(f'{name:22s} CV5 {cvs.mean():.3f} {gb(cvs)} (n={len(cvs)}) | TEST {tst.mean():.3f} {gb(tst)} (n={len(tst)})')
 say('(earlier, on the old features with profile 141: pooled CV5 0.666 / test 0.711; S6 CV5 0.686 / test 0.734)')
+say('(12 Dec refit with two APM profiles: S6 CV5 0.684 (business 0.662) / test 0.727 (business 0.659))')
+say('(13 Dec, before the interview-notice profiles: S6 CV5 0.683 (business 0.660, tech 0.707) on 56 profiles / test 0.722 on 18)')
+say('(13 Dec, before the real interview lists for the Selected-for-test profiles + JEE drop: S6 CV5 0.657 (business 0.655, tech 0.658) on 85 / test 0.719 on 19)')
+pp = pd.concat([pd.DataFrame({'cv5': res['two models S6'][0], 'cv5_pooled': res['pooled base (no te)'][0]}),
+                pd.DataFrame({'test': res['two models S6'][1], 'test_pooled': res['pooled base (no te)'][1]})], axis=1)
+pp.index.name = 'company_role'; pp['role_family'] = fam.reindex(pp.index).values
+pp.round(4).to_csv(f'{out}/final_models_profiles.csv')
+say('per profile (mean within-profile AUC): final_models_profiles.csv; Product profiles:')
+say(pp[pp.role_family == 'Product'].round(3).to_string())
 
 # ---------- calibration from out-of-fold predictions: within-profile percentile -> lift over the profile's rate ----------
 tr['oof'] = oof / cnt.replace(0, np.nan)
@@ -172,7 +182,7 @@ for g in ['business', 'tech']:
 alld = pd.concat([tr.drop(columns=['oof', 'pct', 'bin']), te], ignore_index=True)
 tabs, prior = te_tables(alld)
 alld = apply_te(alld, tabs, prior)
-M = {'created': '2026-12-12', 'groups': {'business': BUS, 'tech': [f for f in fam.unique() if f not in BUS]},
+M = {'created': '2026-12-13 (real interview lists for the Selected-for-test profiles; has_jee_rank dropped)', 'groups': {'business': BUS, 'tech': [f for f in fam.unique() if f not in BUS]},
      'dropped_profiles': {str(k): v for k, v in DROP_PROFILES.items()},
      'te': {'dept': tabs['dept'], 'program': tabs['program'], 'prior': prior, 'm': 50},
      'dept_of_program': DEPT, 'calibration': CAL, 'models': {}}
@@ -194,6 +204,6 @@ M['profiles'] = P.reset_index().to_dict(orient='records')
 M['family_shortlist_rate'] = P.groupby('role_family').shortlist_rate.mean().round(4).to_dict()
 json.dump(M, open(f'{out}/final_models.json', 'w'), indent=1)
 pool_cols = sorted(set(sum(FEATURES.values(), [])) | {'resume_id', 'student_id', 'company_no', 'company_role', 'role_family', 'group',
-                                                      'selection_process', 'y_passed_screen', 'dept', 'program'})
+                                                      'selection_process', 'y_passed_screen', 'dept', 'program'} | set(POR))
 alld[pool_cols].to_parquet(f'{out}/pools.parquet', index=False)
 open(f'{out}/final_models_out.txt', 'w').write('\n'.join(lines) + '\n')

@@ -17,11 +17,19 @@ SLICE = {
     252: ('NOTICE ID: 21234', 'NOTICE ID: 21235'),     # Product Analyst notice only
 }
 JD_COMPANIES = [7, 52, 86, 87, 102, 140, 206, 211, 240, 249, 252]          # Data/Analytics/AI
+# 13 Dec 2026: profiles added from the channeli interview notices (texts: build_interview_jd_texts.py)
+JD_COMPANIES += [40, 63, 104, 168, 169, 269, 314]
+JD_COMPANIES += [363]   # profile 363 (13 Dec 10:07: offered students = interview list)
 FALLBACK = {   # no JD text -> closest JD by title
     28: 140,   # no usable role text -> closest JD by role title
     29: 86,    # no usable role text -> closest JD by role title
     160: 211,  # no usable role text -> closest JD by role title
     49: 240,   # no usable role text -> closest JD by role title
+    # 13 Dec 2026 (interview-notice profiles; their notices hold only dates / pay / eligibility / links)
+    393: 7,    # no usable role text -> closest JD by role title
+    380: 140,  # no usable role text -> closest JD by role title
+    268: 52,   # no usable role text -> closest JD by role title
+    315: 314,  # no usable role text -> closest JD by role title
 }
 NOISE = re.compile(r'ctc|lpa|lakh|salary|bonus|gratuity|esop|deadline|eligib|cgpa|m\.tech\.|int\. m\.tech|ph\.d|'
                    r'b\.tech\.|bs-ms|integrated dual|notice id|title:|ppt|zoom|teams\.microsoft|passcode|meeting id|'
@@ -38,21 +46,33 @@ Proficiency in SQL, Excel, Python, or data visualization tools is a plus."""  # 
 
 # Consulting/Strategy/Business (added 11 Dec 2026)
 CONSULTING_COMPANIES = [9, 12, 13, 93, 98, 195, 200, 204, 215, 243, 279, 366, 369]
+CONSULTING_COMPANIES += [97, 155, 280]   # 13 Dec 2026 interview-notice profiles (Jio Manager 180 moved to Core, Shabad)
 CONSULTING_FALLBACK = {
     258: 195,  # no usable role text -> closest JD by role title
+    221: 93,   # no usable role text -> closest JD by role title
+    42: 98,    # no usable role text -> closest JD by role title
 }
 # SDE (added 11 Dec 2026 night). JD texts built by build_sde_jd_texts.py (role text only, company blurbs cut).
 # Two profiles had only one of their several role JDs attached.
 SDE_COMPANIES = [10, 46, 73, 84, 89, 103, 134, 151, 154, 187, 238, 241, 248, 253, 273, 282, 328, 387]
+SDE_COMPANIES += [255, 159, 245, 188, 291, 171, 319]   # 13 Dec 2026 interview-notice profiles
 SDE_FALLBACK = {   # notice has no role text and no JD file -> closest JD by title
     220: 134,  # no usable role text -> closest JD by role title
     362: 134,  # no usable role text -> closest JD by role title
     335: 387,  # no usable role text -> closest JD by role title
     25: 10,    # no usable role text -> closest JD by role title
     27: 134,   # no usable role text -> closest JD by role title
+    58: 134,   # no usable role text -> closest JD by role title
+    270: 387,  # no usable role text -> closest JD by role title
+    74: 10,    # no usable role text -> closest JD by role title
+    234: 134,  # no usable role text -> closest JD by role title
+    203: 10,   # no usable role text -> closest JD by role title
 }
 # Core/Hardware (added 11 Dec 2026 late night). JD texts built by build_core_jd_texts.py.
 CORE_COMPANIES = [72, 227, 297, 298, 311, 348, 388]
+CORE_COMPANIES += [36, 261, 260, 136, 135, 329, 293, 294, 295, 296, 180]   # 13 Dec 2026 interview-notice profiles
+CORE_COMPANIES += [288, 143]   # profiles 288, 143 (13 Dec 10:07: offered students = interview list)
+# 180 'Manager': JD = AI Data Center Engineer (GET) for Civil / Electrical / Mechanical / B.Arch -> Core (Shabad, 13 Dec)
 CORE_FALLBACK = {   # no role text (notices list only branches / pay) -> closest JD by title
     300: 297,  # no usable role text -> closest JD by role title
     32: 311,   # no usable role text -> closest JD by role title
@@ -62,18 +82,26 @@ CORE_FALLBACK = {   # no role text (notices list only branches / pay) -> closest
     355: 311,  # no usable role text -> closest JD by role title
     357: 311,  # no usable role text -> closest JD by role title
     59: 348,   # no usable role text -> closest JD by role title
+    2: 297,    # no usable role text -> closest JD by role title
+    65: 72,    # no usable role text -> closest JD by role title
+    199: 388,  # no usable role text -> closest JD by role title
+    274: 297,  # no usable role text -> closest JD by role title
 }
 # Finance/Risk (added 12 Dec 2026). JD texts built by build_finance_jd_texts.py (role text only).
-FINANCE_COMPANIES = [153, 239]
+FINANCE_COMPANIES = [153, 239, 197]   # 197 L&T Finance added 13 Dec 2026 (its folder's JD = Analytics)
 FINANCE_FALLBACK = {   # no role text (notice lists only eligibility / pay / dates) -> closest JD by title
     48: 239,   # no usable role text -> closest JD by role title
+    152: 197,  # no usable role text -> closest JD by role title
 }
 # Quant/Trading (added 12 Dec 2026). JD texts built by build_quant_jd_texts.py (role text only). All 5 have a JD.
-QUANT_COMPANIES = [114, 267, 277, 332, 333]
+QUANT_COMPANIES = [114, 267, 277, 332, 333, 116]   # 116 added 13 Dec 2026
 QUANT_FALLBACK = {}
 # Product (added 12 Dec 2026). JD texts built by build_product_jd_texts.py (role text only). Product profiles are weighted here
 # for the scorer and the advice layer.
-PRODUCT_COMPANIES = [141, 242, 101]
+# 13 Dec 2026: Product is one GENERAL family - APM / program manager / product analyst / product specialist. Shortlists now
+# recorded for 242, 56 (resume only) and 101, 102, 252, 205 (resume + test); 102 / 252 moved here from Data/Analytics/AI
+# (their Data rows in jd_weights_data.csv are left as they were, so Data weights do not move).
+PRODUCT_COMPANIES = [141, 242, 101, 102, 252, 205]
 PRODUCT_FALLBACK = {   # no role text -> closest JD by title
     56: 242,   # no usable role text -> closest JD by role title
 }

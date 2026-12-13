@@ -80,9 +80,11 @@ def load_job(models, company=None, family=None, jd=None, selection='resume+test'
         W = pd.read_csv(f'{models}/jd_weights_{FAM[family]}.csv')
         prior = W[W.jd_source == 'jd'][[f'w_{x}' for x in ABILITIES]].mean().to_dict()
         w = weights_from_jd_text(open(jd, errors='ignore').read(), prior)
+        selection = resolve_selection(M, family, selection)
         pool = pools[pools.role_family == family]
         if pool.empty:
             pool = pools[pools.group == group]
+        pool = align_pool(pool, selection)
         rate = M['family_shortlist_rate'].get(family, float(np.mean(list(M['family_shortlist_rate'].values()))))
         target = f'new company ({family}, {selection})'
     m = M['models'][group]; cols = m['features']
@@ -92,6 +94,32 @@ def load_job(models, company=None, family=None, jd=None, selection='resume+test'
     ctx['pool_mean'] = pool[cols].astype(float).fillna(ctx['med']).mean()
     ctx['pool_logit'] = m['intercept'] + (_z(ctx, pool) * ctx['coef']).sum(axis=1)
     return ctx
+
+
+POR_RAW = ['por_top2_score', 'por_best_score', 'has_inst_lead_por', 'por_log_reach', 'por_quant_share']
+SELECTIONS = ('resume_only', 'resume+test')
+
+
+def resolve_selection(M, family, selection):
+    """A new / unspecified company: the selection the student gave, else the most common one among this family's
+    known profiles (by applicants; 'unknown' ignored), else resume+test."""
+    if selection in SELECTIONS:
+        return selection
+    P = pd.DataFrame(M['profiles'])
+    P = P[(P.role_family == family) & P.selection_process.isin(SELECTIONS)]
+    return P.groupby('selection_process').n.sum().idxmax() if len(P) else 'resume+test'
+
+
+def align_pool(pool, selection):
+    """Family pool for a new company: every past applicant is re-scored as if they had sat THIS screen, so the
+    POR x resume-only features are on (resume_only) or off (resume+test) for everyone, the student included.
+    Without this, resume-only applicants' POR scores counted for them but not for the student (or the reverse)."""
+    if not all(c in pool.columns for c in POR_RAW):
+        return pool
+    pool = pool.copy(); ro = float(selection == 'resume_only')
+    for c in POR_RAW:
+        pool[f'{c}_x_ro'] = pool[c] * ro
+    return pool
 
 
 def _z(ctx, X):

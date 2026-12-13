@@ -28,6 +28,7 @@ from build_org_tiers import org_key
 from abilities import ABILITIES, ability_hits, PATTERNS, ABILITY_NAMES
 from resume_features import _pe, extract
 from portal_pdf import convert
+import entry_review as ER
 
 _SUMMARY = {}
 _TERMS = {}
@@ -86,7 +87,8 @@ def load_job_web(models, company=None, family=None, jd=None, selection='resume+t
         W = pd.read_csv(f'{models}/jd_weights_{FAM[family]}.csv')
         prior = W[W.jd_source == 'jd'][[f'w_{x}' for x in ABILITIES]].mean().to_dict()
         w = weights_from_jd_text(open(jd, errors='ignore').read(), prior)
-        s = _summ(models, 'family:' + family)
+        selection = scoring.resolve_selection(M, family, selection)
+        s = _summ(models, f'family:{family}|{selection}')
         rate = M['family_shortlist_rate'].get(family, float(np.mean(list(M['family_shortlist_rate'].values()))))
         target = f'new company ({family}, {selection})'
     m = M['models'][group]; cols = m['features']
@@ -168,7 +170,7 @@ def analyse(resume_text, opts_json, models='data', work='/tmp'):
         jp = f'{work}/jd.txt'
         open(jp, 'w').write(jd)
     job = ['--company', str(o['company_no'])] if o.get('company_no') else \
-          ['--family', o['family'], '--selection', o.get('selection') or 'resume+test']
+          ['--family', o['family'], '--selection', o.get('selection') or 'auto']
     if jp:
         job += ['--jd', jp]
     for t in o.get('tiers', []):
@@ -184,7 +186,9 @@ def analyse(resume_text, opts_json, models='data', work='/tmp'):
     finally:
         advise.year_info = _ORIG_YEAR_INFO
     f = extract(resume_text)
-    out = {'score': sc, 'advice': ad, 'year': _ORIG_YEAR_INFO(resume_text), 'review': review(resume_text),
+    out = {'score': sc, 'advice': ad, 'year': _ORIG_YEAR_INFO(resume_text), 'review': review(resume_text, o, models, jp),
+           'selection_used': None if o.get('company_no') else
+           scoring.resolve_selection(json.load(open(f'{models}/final_models.json')), o.get('family'), o.get('selection')),
            'geo_core': bool(GEO.search(f.get('program_full') or '')) and o.get('family') == 'Core/Hardware'}
     if not o.get('company_no'):
         out['nearest'] = nearest(resume_text, o['family'], jd, o.get('tiers', []), models)
@@ -216,13 +220,21 @@ def nearest(resume_text, family, jd, tiers, models='data', k=3):
     return res
 
 
-def review(text):
-    """Section-by-section view of the parsed resume for the page (no scoring)."""
-    out = []
-    for e in _pe.parse(text):
-        out.append({'section': e['section'], 'kind': e['kind'], 'header': ((_pe.DATE.split(e['header'])[0].strip(' |') if e['header'] else '') or e['header'] or e['body'] or '')[:140], 'n_bullets': e['n_bullets'],
-                    'has_number': bool(re.search(r'\d', e['body'] or '')), 'is_lead': e['is_lead']})
-    return out
+def review(text, opts, models='data', jd_path=None):
+    """Section-by-section review against THIS job (SECTION-BY-SECTION REVIEW v2, 13 Dec 2026): entry_review.review with
+    the job context of the run. Uses whatever scoring.load_job / advise.jd_text / advise.terms are active, so web_check.py
+    can compare it with the desktop (parquet) path."""
+    cno = opts.get('company_no')
+    ctx = scoring.load_job(models, str(cno) if cno else None, None if cno else opts.get('family'), jd_path,
+                           opts.get('selection') or 'auto', opts.get('tiers', []), text)
+    jdt = advise.jd_text(ctx, jd_path)
+    if models not in _BENCH:
+        _BENCH[models] = json.load(open(f'{models}/entry_benchmarks.json'))
+    geo = bool(GEO.search(extract(text).get('program_full') or '')) and ctx['family'] == 'Core/Hardware'
+    return ER.review(text, ctx, jdt, advise.terms, _BENCH[models], cno, geo)
+
+
+_BENCH = {}
 
 
 VERB = re.compile(r'^(built|led|designed|developed|created|launched|analy[sz]ed|improved|reduced|increased|automated|organi[sz]ed|'

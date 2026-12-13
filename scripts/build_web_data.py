@@ -42,6 +42,8 @@ def main(models, site):
     for f in os.listdir(models):
         if f in ('final_models.json', 'org_tiers.csv', 'org_tiers_web.csv') or (f.startswith('jd_weights_') and f.endswith('.csv')):
             shutil.copy(f'{models}/{f}', f'{site}/data/{f}')
+    # 13 Dec 2026 deploy audit: the public table keeps only org + tier (no resume counts or how the tier was derived).
+    t = pd.read_csv(f'{site}/data/org_tiers.csv'); t[['org', 'tier']].to_csv(f'{site}/data/org_tiers.csv', index=False)
     M = json.load(open(f'{models}/final_models.json'))
     S = {}
     for p in M['profiles']:
@@ -49,8 +51,9 @@ def main(models, site):
         S[p['company_role']] = summary(ctx)
     for fam in FAM:
         open('/tmp/_empty_jd.txt', 'w').close()
-        ctx = load_job(models, family=fam, jd='/tmp/_empty_jd.txt')
-        S['family:' + fam] = summary(ctx)
+        for sel in ('resume_only', 'resume+test'):   # the family pool is re-aligned to the screen the student faces
+            ctx = load_job(models, family=fam, jd='/tmp/_empty_jd.txt', selection=sel)
+            S[f'family:{fam}|{sel}'] = summary(ctx)
     json.dump(S, open(f'{site}/data/pools_summary.json', 'w'), separators=(',', ':'))
     T = {}
     for fam, short in FAM.items():

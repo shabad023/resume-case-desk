@@ -19,9 +19,12 @@ RESEARCH_ORG = re.compile(r'\bprof\b|professor|\bdr\b|\biit\b|\biitr\b|\bnit\b|\
 
 
 def org_key(header):
-    h = DATE.split(header)[0] if header else ''
-    p = h.split('|')
-    o = p[-1] if len(p) > 1 else ''
+    # 13 Dec 2026 fix: split on '|' BEFORE cutting the dates. A year in the title ('S-Earth Program 2025 | Niigata University',
+    # 'Google Summer of Code 2026 | Kubeflow') used to cut the header before the '|', so the organisation was lost and the
+    # internship fell to the default tier 3 (and the page's tier override could not reach it). 23 of 30,540 pool resumes
+    # change best tier (all upward); the model was not refitted for this.
+    p = (header or '').split('|')
+    o = DATE.split(p[-1])[0] if len(p) > 1 else ''
     o = o.split(',')[0]
     o = re.sub(r'\(.*?\)', ' ', o.lower())
     o = re.sub(r'[^a-z0-9& ]+', ' ', o)

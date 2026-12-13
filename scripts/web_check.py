@@ -2,7 +2,8 @@
 
     python3 scripts/web_check.py models <site>/data <resume_txt_dir> [n_resumes]
 
-Needs pyarrow (the reference reads pools.parquet). For every sampled resume and several jobs (its own company;
+Needs pyarrow (the reference reads pools.parquet). Since 13 Dec it also compares the 'Section by section' review
+(web_api.review -> entry_review.review); models/ and <site>/data must both hold entry_benchmarks.json. For every sampled resume and several jobs (its own company;
 a new company of that family with no JD; a new company with a pasted JD, resume-only; a known company with a pasted
 JD and no time left), the reference run uses the original load_job / jd_text / terms and real parquet, the web run
 uses pools_summary.json + jd_terms.json + the pickle stand-in for parquet. The JSON outputs must be identical.
@@ -35,7 +36,11 @@ def run(which, models, rp, job, extra):
     use(which)
     sc = web_api._run(score_resume.main, [models, rp] + job)
     ad = web_api._run(advise.main, [models, rp] + job + extra)
-    return json.dumps(sc, sort_keys=True), json.dumps(ad, sort_keys=True)
+    # 'Section by section' review v2 (13 Dec): same job context, desktop (parquet) vs browser (pools_summary / jd_terms)
+    a = dict(zip(job[::2], job[1::2]))
+    opts = {'company_no': int(a['--company'])} if '--company' in a else {'family': a['--family'], 'selection': a.get('--selection')}
+    rv = web_api.review(open(rp, errors='ignore').read(), opts, models, a.get('--jd'))
+    return json.dumps(sc, sort_keys=True), json.dumps(ad, sort_keys=True), json.dumps(rv, sort_keys=True, default=str)
 
 
 def main(models, data, txt_dir, n=40):
@@ -55,7 +60,7 @@ def main(models, data, txt_dir, n=40):
         ep = '/tmp/wc/empty.txt'; open(ep, 'w').close()
         other = random.choice([c for c, p in prof.items() if p['role_family'] == fam])
         cases = [(['--company', str(cno)], ['--months-left', '3', '--semesters-left', '1']),
-                 (['--family', fam, '--selection', 'resume+test', '--jd', ep], ['--months-left', '2', '--semesters-left', '2']),
+                 (['--family', fam, '--selection', 'auto', '--jd', ep], ['--months-left', '2', '--semesters-left', '2']),
                  (['--family', fam, '--selection', 'resume_only', '--jd', jp], ['--months-left', '6', '--semesters-left', '0']),
                  (['--company', str(other), '--jd', jp], ['--months-left', '0', '--semesters-left', '0'])]
         for job, extra in cases:
@@ -64,7 +69,7 @@ def main(models, data, txt_dir, n=40):
                 ok += 1
             else:
                 bad += 1
-                print('DIFF', os.path.basename(f), job[:2], '\n  ref', r[0][:300], r[1][:300], '\n  web', w[0][:300], w[1][:300])
+                print('DIFF', os.path.basename(f), job[:2], '\n  ref', r[0][:300], r[1][:300], r[2][:300], '\n  web', w[0][:300], w[1][:300], w[2][:300])
     print(f'{ok} identical, {bad} different  ({len(pick)} resumes x 4 jobs; pandas {pd.__version__})')
 
 
