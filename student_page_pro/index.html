@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- 13 Dec 2026 deploy audit: Content-Security-Policy (Neocities sends no headers we control). If you edit an inline <script>, recompute its sha256 here. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/pyodide/v314.0.8/ https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/ https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/ https://cdn.jsdelivr.net/npm/tesseract.js@v7.0.0/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v7.0.0/ https://cdn.jsdelivr.net/npm/@tesseract.js-data/ 'wasm-unsafe-eval' 'sha256-DXJhjI+eEut8JaAq6pJt6t4+uCFMBmnSm1d4lbE1nNQ=' 'sha256-LueY1J2KqBECNP5O0hil+XPHsIrFVpfpfPR/kOYnzsc='; worker-src 'self' blob: https://cdn.jsdelivr.net/pyodide/v314.0.8/ https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/ https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/ https://cdn.jsdelivr.net/npm/tesseract.js@v7.0.0/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v7.0.0/ https://cdn.jsdelivr.net/npm/@tesseract.js-data/; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com https://cdn.jsdelivr.net/pyodide/v314.0.8/ https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/ https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/ https://cdn.jsdelivr.net/npm/tesseract.js@v7.0.0/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v7.0.0/ https://cdn.jsdelivr.net/npm/@tesseract.js-data/ data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="version" content="2026-12-13b">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shortlist · resume check for IIT Roorkee students</title>
 <meta name="claude:search" content="A resume checker and step-by-step resume guide for IIT Roorkee placement students. Upload a channeli portal resume PDF, pick a role and company, say how much time is left, and get a rank against past applicants, a comparison with students who were shortlisted and offered, and a timeline-aware plan. Runs fully in the browser; the resume never leaves the device.">
@@ -74,7 +77,7 @@ html{scroll-padding-top:80px}
     <div class="intro">
       <div>
         <h1>Will your resume get you shortlisted?</h1>
-        <p>We compare your channeli resume with <b id="nres">21,000+</b> past IIT Roorkee applications, show how you stand against the students who were shortlisted and offered, and tell you what you can still change in the time you have.</p>
+        <p>We compare your channeli resume with <b id="nres">21,000+</b> past IIT Roorkee applications, show how you stand against the students a company shortlisted and offered (for companies in our data), and tell you what you can still change in the time you have.</p>
       </div>
       <div class="engine" id="engine" role="status">Getting the checker ready…</div>
     </div>
@@ -86,6 +89,8 @@ html{scroll-padding-top:80px}
 .steps li{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font-size:14px;font-weight:600;color:var(--mut)}
 .steps li::before{content:"";width:28px;height:28px;border-radius:50%;background:var(--card);border:5px solid var(--line);box-sizing:border-box;position:relative;z-index:1}
 .steps li.done::before{border-color:var(--blue)}
+.steps li.done{cursor:pointer}
+.redo{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
 .steps li.on::before{border-color:var(--blue);background:var(--blue)}
 .steps li.on{color:var(--ink)}
 .steps li:not(:last-child)::after{content:"";position:absolute;top:11px;left:50%;width:100%;height:6px;background:transparent;z-index:0}
@@ -114,6 +119,16 @@ input[type=text],input[type=number],select{max-width:100%;border:1px solid var(-
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #company{width:100%;max-width:560px}
 label.q{display:block;font-weight:700;margin:22px 0 8px}
+.csearch{position:relative;max-width:560px}
+.csearch input{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:9px 14px;background:var(--bg);min-height:48px}
+.csearch input:focus{border-color:var(--blue)}
+#cq-list{position:absolute;left:0;right:0;z-index:20;margin:6px 0 0;padding:6px;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);max-height:340px;overflow:auto}
+#cq-list li{padding:10px 12px;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+#cq-list li[aria-selected=true],#cq-list li:hover{background:var(--panel)}
+#cq-list li small{color:var(--mut);white-space:nowrap}
+#cq-list li.none{cursor:default;color:var(--mut)}
+#cq-list li span{min-width:0}
+@media(max-width:600px){#cq-list li{flex-direction:column;gap:2px}#cq-list li small{white-space:normal}}
 .roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:10px 0}
 .role{text-align:left;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:16px 18px;cursor:pointer}
 .role:hover{border-color:var(--ink)}
@@ -132,7 +147,7 @@ label.q{display:block;font-weight:700;margin:22px 0 8px}
             <div>
               <h2>Start with your resume</h2>
               <p class="mut">Download your resume PDF from the channeli placement portal. It's read and scored inside this browser tab. Nothing is uploaded.</p>
-              <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose your resume PDF">
+              <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose your portal resume PDF, or drop it here">
                 <strong>Choose your portal resume PDF</strong>
                 <span class="mut">or drop it here</span>
                 <input type="file" id="file" accept="application/pdf,.pdf" hidden>
@@ -143,23 +158,33 @@ label.q{display:block;font-weight:700;margin:22px 0 8px}
             <div class="card">
               <h3>Job description <span class="mut small">(optional)</span></h3>
               <p class="small mut">It sharpens the advice for business, data and product roles. Tech screens barely use it.</p>
-              <textarea id="jd" placeholder="Paste the role description from the placement notice"></textarea>
-              <div class="chips"><button class="chip" id="jdfile-btn" type="button">Load a JD file (.pdf or .txt)</button><input type="file" id="jdfile" accept=".pdf,.txt,application/pdf,text/plain" hidden></div>
+              <p class="small mut">Type or paste it below, or add a PDF or an image (a screenshot or photo of the notice). You can add more than one; each is added to the box, where you can fix anything.</p>
+              <textarea id="jd" placeholder="Type or paste the role description from the placement notice. You can also paste a screenshot here."></textarea>
+              <div class="chips"><button class="chip" id="jdfile-btn" type="button">Add a PDF</button><button class="chip" id="jdimg-btn" type="button">Add an image</button>
+                <input type="file" id="jdfile" accept=".pdf,.txt,application/pdf,text/plain" multiple hidden><input type="file" id="jdimg" accept="image/*" multiple hidden></div>
+              <p class="small mut" id="jdstatus" aria-live="polite"></p>
             </div>
           </div>
           <div class="nav"><span></span><button class="btn" id="next1" disabled>Next: pick a role</button></div>
         </div>
 
         <div class="panel" data-p="2">
-          <h2>Which role are you applying for?</h2>
-          <p class="mut">Each kind of role is screened differently, so the check uses a different model for each.</p>
+          <h2>Which company or role are you applying for?</h2>
+          <p class="mut">Search for the company directly, or pick a role below. Each kind of role is screened differently: business roles and tech roles are scored with separate models.</p>
+          <div class="csearch">
+            <label class="q" for="cq" style="margin-top:6px">Search a company</label>
+            <input type="search" id="cq" placeholder="Type a company name" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="cq-list" aria-autocomplete="list">
+            <ul id="cq-list" role="listbox" hidden></ul>
+            <p class="small mut" id="cq-help"></p>
+          </div>
+          <label class="q">Or pick a role</label>
           <div class="roles" id="roles"></div>
           <div id="company-box" hidden>
-            <label class="q" for="company">Company</label>
+            <label class="q" for="company">Company <span class="mut small">(optional)</span></label>
             <select id="company"></select>
             <p class="small mut" id="company-help"></p>
             <div id="newco" hidden>
-              <label class="q">How does this company shortlist?</label>
+              <label class="q">How does it shortlist? <span class="mut small">(optional)</span></label>
               <div class="chips" id="sel"></div>
             </div>
           </div>
@@ -169,15 +194,16 @@ label.q{display:block;font-weight:700;margin:22px 0 8px}
         <div class="panel" data-p="3">
           <h2>How much time do you have?</h2>
           <p class="mut">This decides which advice is worth giving. Nobody should be told to raise their CGPA in their placement semester.</p>
-          <label class="q">Time before your resume is final (verification on the portal)</label>
-          <div class="chips" id="months"></div>
-          <label class="q">Graded semesters that will count in your CGPA before you apply</label>
-          <div class="chips" id="sems"></div>
-          <label class="q" for="done">Semesters you have completed so far</label>
-          <input type="number" id="done" min="0" max="10" step="1" style="width:110px">
-          <span class="small mut" id="done-help"></span>
-          <label class="q">What are you applying for?</label>
-          <div class="chips" id="kind"></div>
+          <label class="q">Is your resume already verified on the portal?</label>
+          <div class="chips" id="verified"></div>
+          <div id="time-box" hidden>
+            <label class="q">How much time is left before resume verification?</label>
+            <div class="chips" id="months"></div>
+            <p class="small mut" id="months-help"></p>
+            <label class="q">Graded semesters that will count in your CGPA before you apply</label>
+            <div class="chips" id="sems"></div>
+            <p class="small mut" id="sems-help"></p>
+          </div>
           <div class="nav"><button class="btn ghost" data-go="2">Back</button><button class="btn" id="run">See my report</button></div>
         </div>
 
@@ -199,6 +225,7 @@ label.q{display:block;font-weight:700;margin:22px 0 8px}
 .act{border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:8px 20px}
 @media(max-width:600px){.act{grid-template-columns:minmax(0,1fr)}}
 .act h3{margin:0 0 4px}
+.act > div > a[href^="#build"], .act a[href^="#build"]{display:inline-block;padding:10px 0;min-height:44px;box-sizing:border-box}
 .when{display:inline-block;font-size:13px;font-weight:700;color:var(--blue);margin-bottom:6px}
 .gain{font-size:30px;font-weight:800;color:var(--good);text-align:right}
 @media(max-width:600px){.gain{text-align:left}}
@@ -225,29 +252,28 @@ th{font-size:13px;color:var(--mut);font-weight:700}
 .sc .you{position:absolute;top:10px;width:4px;height:44px;background:var(--ink);border-radius:2px;transform:translateX(-50%)}
 .sc .ax{position:absolute;top:52px;font-size:12px;color:var(--mut)}
 .bm p{margin:8px 0 0;color:var(--mut);font-size:15px;max-width:75ch}
+.rv-notes{display:grid;gap:10px;margin:10px 0 4px}
+.rv-note{border-left:4px solid var(--line);padding:6px 12px;font-size:15px}
+.rv-e{padding:12px 0;border-bottom:1px solid var(--line)}.rv-e:last-of-type{border-bottom:0}
+.rv-h{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.rv-h b{font-weight:700}
+.vd{flex:none;font-size:13px;font-weight:800;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.vd.strong{color:light-dark(#006b3c,#3ccf8a);background:color-mix(in srgb,var(--good) 12%,transparent)}
+.vd.ok{color:light-dark(#8a5a00,#ffc74d);background:color-mix(in srgb,var(--amber) 16%,transparent)}
+.vd.weak{color:light-dark(#a81b15,#ff6b63);background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.rv-e p{margin:5px 0 0;font-size:15px}
+.rv-gap{background:color-mix(in srgb,var(--blue) 6%,transparent);border-radius:8px;padding:8px 10px;margin-top:8px!important}
+.tg{display:inline-block;font-size:12px;font-weight:700;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-right:6px;vertical-align:1px}
+.tg.strong{color:var(--good);border-color:color-mix(in srgb,var(--good) 45%,transparent)}
+.rv-tips{margin:12px 0 0;padding:0;list-style:none}.rv-tips li{margin:8px 0;font-size:15px}
+.flagc{display:inline-block;font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:6px;padding:1px 7px;margin:4px 4px 0 0}
 </style>
         <div class="panel" data-p="4" id="result"></div>
       </div>
     </div>
 
 <style>
-.tips{margin:0 0 56px}
-.tips h2{margin-bottom:14px}
-.tips ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 28px;border-top:6px solid var(--ink)}
-.tips li{padding:14px 0;border-bottom:1px solid var(--line);font-weight:500}
 </style>
-    <section class="tips" aria-labelledby="tips-h">
-      <h2 id="tips-h">What the data says, in one line each</h2>
-      <ul>
-        <li>Every bullet needs a number.</li>
-        <li>One good internship beats three certificate programmes.</li>
-        <li>IIT professor projects count as tier-2 internships.</li>
-        <li>In resume-only screens, POR scale is the biggest single factor for business roles.</li>
-        <li>Show your Codeforces rating with the handle.</li>
-        <li>Only claim work you can explain in an interview.</li>
-        <li>Your resume never leaves this browser tab.</li>
-      </ul>
-    </section>
   </div>
 </section>
 
@@ -292,17 +318,6 @@ th{font-size:13px;color:var(--mut);font-weight:700}
 </section>
 </main>
 
-<style>
-footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mut);font-size:14px}
-footer .wrap{display:grid;gap:8px}
-footer p{margin:0;max-width:90ch}
-</style>
-<footer>
-  <div class="wrap">
-    <p>Built from IIT Roorkee placement-portal records (applied, shortlisted, offered) by Shabad, Overall Placement Manager. On companies it never trained on, the model ranks resumes at about 0.70 to 0.73 AUC: a guide to what to work on, not a verdict.</p>
-    <p>Your resume is processed only in this tab. Not an official IIT Roorkee placement service. <a href="/">Back to shabadwashere</a></p>
-  </div>
-</footer>
 
 <script>
 {
@@ -313,6 +328,6 @@ paint();sys.addEventListener('change',paint);
 btn.onclick=()=>{const n=isDark()?'light':'dark';root.dataset.theme=n;try{localStorage.setItem('shortlist-theme',n)}catch(e){}paint()};
 }
 </script>
-<script type="module" src="js/app.js"></script>
+<script type="module" src="js/app.js?v=2026-12-13b"></script>
 </body>
 </html>
