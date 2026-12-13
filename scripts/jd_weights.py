@@ -46,7 +46,7 @@ Proficiency in SQL, Excel, Python, or data visualization tools is a plus."""  # 
 
 # Consulting/Strategy/Business (added 11 Dec 2026)
 CONSULTING_COMPANIES = [9, 12, 13, 93, 98, 195, 200, 204, 215, 243, 279, 366, 369]
-CONSULTING_COMPANIES += [97, 155, 280]   # 13 Dec 2026 interview-notice profiles (Jio Manager 180 moved to Core, Shabad)
+CONSULTING_COMPANIES += [97, 155, 280]   # 13 Dec 2026 interview-notice profiles (profile 180 moved to Core)
 CONSULTING_FALLBACK = {
     258: 195,  # no usable role text -> closest JD by role title
     221: 93,   # no usable role text -> closest JD by role title
