@@ -50,19 +50,9 @@ student_page_pro/  the static website "Shortlist" (index.html, js/, py/ = the sc
 This repository holds **code only**, with no company names: the scripts that clean individual companies' JD texts and the per-company analyses are kept out, so the JD-weight step needs your own JD texts. It does not include student resumes (even anonymised ones), per-student features, the trained applicant pools, or company shortlist statistics. Before the page will run, `student_page_pro/data/` has to be built from your own data with:
 
 ```
-python3 scripts/build_web_data.py <models_dir> student_page_pro      # needs pandas, pyarrow
-python3 scripts/build_benchmarks.py <models_dir> student_page_pro/data/benchmarks.json
-python3 scripts/web_check.py <models_dir> student_page_pro/data <resume_txt_dir> 30
-```
 
-## Run locally
 
-```
-cd student_page_pro
-python3 -m http.server 8000      # then open http://localhost:8000
-```
 
-On macOS you can also double-click `student_page_pro/start_page.command`.
 
 ## Stack
 
@@ -71,7 +61,6 @@ Python 3 (pandas, numpy, scikit-learn, pyarrow), poppler `pdftotext`, pdf.js, Py
 ## Limits
 
 - The data covers final-year full-time screens only, so ranks for internship drives look pessimistic.
-- Product (2 APM screens, 46 shortlisted students) and Finance (3 companies) have very few profiles in the data, so treat their results as rough.
 - The model shows what was associated with getting shortlisted, not proven causes. Use it as a guide to what to work on, not a verdict.
 
 Built by Shabad (B.Arch, IIT Roorkee).
