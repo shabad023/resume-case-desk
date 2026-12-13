@@ -8,10 +8,11 @@ score_resume.py), and advice is ranked by how far it moves the resume's rank in 
 Each what-if is capped at the level of the pool's top 10% of applicants (a change never pushes a feature beyond what
 strong past applicants had), and rewording means one more JD-matching phrase per key ability, not a rewrite.
 Only changes the student can still make in time are shown:
-  --months-left    time before the resume must be final (default 0 = applying now: only rewording is possible)
+  --months-left    time before the resume must be final (default 0 = applying now: only rewording is possible;
+                   1 = a new project, 2-4 = more projects and a new POR, 5+ = a new internship)
   --semesters-left semesters whose grades will count in the CGPA before applying (default 0)
   --locked         the resume is already verified on the portal: nothing can change (advice is skipped)
-Never advised (cannot be changed): department, programme, Class XII, JEE / olympiad history, UG vs PG.
+Never advised (cannot be changed): department, programme, Class XII, olympiad history, UG vs PG (JEE ranks are no longer allowed on resumes, so never shown).
 """
 import sys, os, re, json, argparse
 import numpy as np, pandas as pd
@@ -83,7 +84,7 @@ def bullets_without_numbers(text, k=3):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('models'); ap.add_argument('resume')
-    ap.add_argument('--company'); ap.add_argument('--family'); ap.add_argument('--jd'); ap.add_argument('--selection', default='resume+test')
+    ap.add_argument('--company'); ap.add_argument('--family'); ap.add_argument('--jd'); ap.add_argument('--selection', default='auto')
     ap.add_argument('--tier', action='append', default=[])
     ap.add_argument('--months-left', type=float, default=0); ap.add_argument('--semesters-left', type=int, default=0)
     ap.add_argument('--locked', action='store_true'); ap.add_argument('--json', action='store_true')
@@ -152,14 +153,19 @@ def main():
                       'people reached, money raised or events run (e.g. "led a 12-member team; 2,000+ participants").',
                       trial(por_quant_share_x_ro=1.0, por_log_reach_x_ro=lambda f: max(np.nan_to_num(f['por_log_reach_x_ro']), np.log1p(500)))))
     # ---------- weeks / months ----------
+    # Timeline (Shabad, 13 Dec 2026): 1 month -> a new project; 2-4 months -> more projects and a new POR;
+    # more than 4 months -> a new internship is realistic.
     if a.months_left >= 1:
+        n_new = 2 if a.months_left >= 2 else 1
         if biz:
-            A.append(('project', 'Add one project built around the JD', f'{1:.0f}+ month',
+            A.append(('project', 'Add one project built around the JD' if n_new == 1 else 'Add one or two projects built around the JD',
+                      '1+ month' if n_new == 1 else '2+ months',
                       f"A short project that shows {NAME[top3[0]]} and {NAME[top3[1]]} with a measurable result "
-                      f"(e.g. using {', '.join((terms(jdt, top3[0]) + terms(jdt, top3[1]))[:4]) or 'the JD tools'}).",
-                      trial({'extra_entries': [('project', {x: 1.0 for x in top3})]}, n_projects=lambda f: f['n_projects'] + 1)))
+                      f"(e.g. using {', '.join((terms(jdt, top3[0]) + terms(jdt, top3[1]))[:4]) or 'the JD tools'})."
+                      + (' With two months or more, a second project of the same kind is realistic.' if n_new == 2 else ''),
+                      trial({'extra_entries': [('project', {x: 1.0 for x in top3})] * n_new}, n_projects=lambda f: f['n_projects'] + n_new)))
         elif ctx['family'] == 'Core/Hardware':
-            A.append(('core_project', 'Add a hands-on core-engineering project', f'{1:.0f}+ month',
+            A.append(('core_project', 'Add a hands-on core-engineering project', '1+ month',
                       'Core screens reward real engineering work (CAD / FEA / circuits / embedded / process simulation) with a result.',
                       trial(core_proj_top2_x_core=lambda f: max(f['core_proj_top2_x_core'], 0.6),
                             ev_core_x_core=lambda f: max(f['ev_core_x_core'], 0.6))))
@@ -167,9 +173,24 @@ def main():
                   ('A case competition / hackathon placing' if biz else 'A coding contest / hackathon / technical competition placing') +
                   ' adds an award line - awards count in both models.',
                   trial(n_awards=lambda f: f['n_awards'] + 1)))
-    if a.months_left >= 2:
+    if a.months_left >= 2 and biz:
+        # a new lead POR at club level: POR score 4.0 = the median best-POR score of resume-only applicants who list a POR
+        def _por(f):
+            out_ = {'n_por_lead': f['n_por_lead'] + 1}
+            if ro:
+                b = np.nan_to_num(f['por_best_score_x_ro']); t2 = np.nan_to_num(f['por_top2_score_x_ro'])
+                s_ = sorted([b, max(t2 - b, 0.0), 4.0], reverse=True)
+                out_.update(por_best_score_x_ro=s_[0], por_top2_score_x_ro=s_[0] + s_[1])
+            return out_
+        pv = _por(f0)
+        A.append(('por', 'Take up one more position of responsibility (a lead role)', '2+ months',
+                  'A lead role (coordinator / head / captain) where you can show the team size and what you ran or raised. '
+                  + ('This company shortlists on the resume alone, so POR strength counts a lot.' if ro else
+                     'Lead PORs count in the business model.') + ' Only take it if you can do real work in it before verification.',
+                  trial(**{k: v for k, v in pv.items()})))
+    if a.months_left >= 5:
         better = max(1, min(f0['best_intern_tier'], 4) - 1) if f0['best_intern_tier'] < 5 else 2
-        A.append(('internship', 'Do one more internship at a tier-1 company' if better == 1 else f'Do one more internship at tier {better} or better', '2+ months',
+        A.append(('internship', 'Do one more internship at a tier-1 company' if better == 1 else f'Do one more internship at tier {better} or better', 'more than 4 months',
                   'Internship quality matters more than count. Skip certificate / pay-to-intern programmes (tier 4); a professor '
                   'project at IIT counts as tier 2.' + (' Pick work that matches the JD.' if biz else ''),
                   trial({'extra_entries': [('internship', {x: 0.67 for x in top3})]} if biz else None,
@@ -183,19 +204,32 @@ def main():
                   'Tech screens run on CGPA, awards and CP; a visible rating (with handle) is the most direct lever after CGPA.',
                   trial(cf_rating0=tgt, has_cp=1)))
     yi = year_info(text)
-    if a.semesters_left >= 1 and yi and f0['cgpa']:
-        done = yi[1]
-        g = min(10.0, f0['cgpa'] + 1.0)
-        new = (f0['cgpa'] * done + g * a.semesters_left) / (done + a.semesters_left) if done else g
-        A.append(('cgpa', f'Raise CGPA to ~{new:.2f}', f'{a.semesters_left} semester(s)',
-                  f"With {done} semesters done, scoring SGPA ~{g:.1f} in the next {a.semesters_left} moves CGPA from {f0['cgpa']:.2f} "
-                  f"to ~{new:.2f}. CGPA is the strongest single factor in {'both models' if biz else 'tech screens'}.",
+    if a.semesters_left >= 1 and f0['cgpa'] and yi and yi[1]:
+        # The most CGPA can move: every remaining graded semester at SGPA 10.0 (Shabad, 13 Dec 2026). The what-if uses a
+        # realistic SGPA of CGPA + 1 (max 10), which is never above that ceiling.
+        done, k, cg = yi[1], a.semesters_left, f0['cgpa']
+        ceiling = (cg * done + 10.0 * k) / (done + k)
+        g = min(10.0, cg + 1.0)
+        new = (cg * done + g * k) / (done + k)
+        out['cgpa_room'] = {'semesters_done': done, 'semesters_left': k, 'now': round(cg, 3), 'max': round(ceiling, 2), 'target': round(new, 2), 'sgpa': round(g, 1)}
+        A.append(('cgpa', f'Raise CGPA to ~{new:.2f}', f'{k} semester(s)',
+                  f"You have {done} graded semesters behind you, so CGPA moves slowly: even 10.0 SGPA in all {k} remaining graded "
+                  f"semester(s) takes it from {cg:.2f} to at most {ceiling:.2f}. "
+                  + (f"A realistic goal is SGPA ~{g:.1f}, which gives ~{new:.2f}. " if g < 10 else "That needs a 10.0 every semester. ")
+                  + f"CGPA is the strongest single factor in {'both models' if biz else 'tech screens'}.",
                   trial(cgpa=new)))
+    elif a.semesters_left >= 1 and f0['cgpa']:
+        out['not_worth_it'].append('CGPA what-if skipped: the resume header does not say how many semesters are done')
     elif a.semesters_left == 0:
         out['cannot_change'].append('CGPA (no graded semester left before this application)')
-    out['cannot_change'] += ['department / programme', 'Class XII', 'JEE / olympiad history', 'UG vs PG']
+    out['cannot_change'] += ['department / programme', 'Class XII', 'olympiad history', 'UG vs PG']
     if a.months_left < 1:
-        out['cannot_change'].append('new projects, internships or awards (no time before the resume is final)')
+        out['cannot_change'].append('new projects, PORs, internships or awards (under a month before the resume is final)')
+    else:
+        if a.months_left < 2 and biz:
+            out['cannot_change'].append('a new position of responsibility (needs 2+ months to show real work)')
+        if a.months_left < 5:
+            out['cannot_change'].append('a new internship (realistic only with more than 4 months)')
     if not biz and a.months_left >= 1:
         out['not_worth_it'].append('More non-core projects or JD keywords: tech screens in this data do not reward them '
                                    '(JD-fit signal ~0.5); spend the time on CP / CGPA / awards.')

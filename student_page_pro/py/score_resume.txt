@@ -23,7 +23,7 @@ from portal_pdf import portal_text
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('models'); ap.add_argument('resume')
-    ap.add_argument('--company'); ap.add_argument('--family'); ap.add_argument('--jd'); ap.add_argument('--selection', default='resume+test')
+    ap.add_argument('--company'); ap.add_argument('--family'); ap.add_argument('--jd'); ap.add_argument('--selection', default='auto')
     ap.add_argument('--tier', action='append', default=[]); ap.add_argument('--json', action='store_true')
     ap.add_argument('--lookup', action='store_true')
     a = ap.parse_args()
